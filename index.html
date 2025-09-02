@@ -22,7 +22,20 @@
 }
 </script>
 <style>
+  /* Light Theme (default) */
   :root {
+    --bg-color: #F8FAFC; /* slate-50 */
+    --pane-color: rgba(255, 255, 255, 0.6);
+    --border-color: rgba(203, 213, 225, 0.5); /* slate-300 */
+    --text-primary: #0F172A; /* slate-900 */
+    --text-secondary: #64748B; /* slate-500 */
+    --accent-blue: #2563EB; /* blue-600 */
+    --accent-cyan: #0891B2; /* cyan-600 */
+    --glow-color: rgba(37, 99, 235, 0.4);
+  }
+
+  /* Dark Theme */
+  html.dark {
     --bg-color: #0D1117;
     --pane-color: rgba(22, 27, 34, 0.5);
     --border-color: rgba(137, 147, 163, 0.2);
@@ -37,10 +50,26 @@
     background-color: var(--bg-color);
     color: var(--text-primary);
     font-family: 'Sora', sans-serif;
+    transition: background-color 0.5s ease;
+    /* Light theme glow */
+    background-image: radial-gradient(at 20% 20%, hsla(212,90%,70%,0.05) 0px, transparent 50%),
+                      radial-gradient(at 80% 20%, hsla(289,90%,70%,0.05) 0px, transparent 50%),
+                      radial-gradient(at 80% 80%, hsla(180,90%,70%,0.05) 0px, transparent 50%),
+                      radial-gradient(at 20% 80%, hsla(30,90%,70%,0.05) 0px, transparent 50%);
+  }
+
+  html.dark body {
+    /* Dark theme starfield */
     background-image: radial-gradient(at 20% 20%, hsla(212,90%,70%,0.07) 0px, transparent 50%),
                       radial-gradient(at 80% 20%, hsla(289,90%,70%,0.07) 0px, transparent 50%),
                       radial-gradient(at 80% 80%, hsla(180,90%,70%,0.07) 0px, transparent 50%),
-                      radial-gradient(at 20% 80%, hsla(30,90%,70%,0.07) 0px, transparent 50%);
+                      radial-gradient(at 20% 80%, hsla(30,90%,70%,0.07) 0px, transparent 50%),
+                      radial-gradient(ellipse at center, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0) 40%),
+                      radial-gradient(circle at 10% 10%, rgba(255,255,255,0.03) 1px, transparent 2px),
+                      radial-gradient(circle at 90% 80%, rgba(255,255,255,0.03) 1px, transparent 2px),
+                      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.02) 1px, transparent 2px),
+                      radial-gradient(circle at 20% 80%, rgba(255,255,255,0.03) 1px, transparent 2px),
+                      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.02) 1px, transparent 2px);
   }
 
   @keyframes fadeInUp {
@@ -99,10 +128,57 @@
   
   .primary-button:disabled {
     background-image: none;
-    background-color: #30363d;
+    background-color: #30363d; /* dark theme disabled */
     cursor: not-allowed;
     color: var(--text-secondary);
     box-shadow: none;
+  }
+
+  html:not(.dark) .primary-button:disabled {
+    background-color: #e5e7eb; /* light theme disabled, gray-200 */
+    color: var(--text-secondary);
+  }
+
+  /* View Transitions API */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(root) {
+    z-index: 1;
+  }
+
+  ::view-transition-new(root) {
+    z-index: 9999;
+  }
+
+  html.dark::view-transition-old(root) {
+    z-index: 9999;
+  }
+
+  html.dark::view-transition-new(root) {
+    z-index: 1;
+  }
+
+  @keyframes reveal {
+    from {
+      clip-path: circle(0% at var(--x) var(--y));
+    }
+    to {
+      clip-path: circle(150% at var(--x) var(--y));
+    }
+  }
+
+  ::view-transition-new(root) {
+    animation: reveal 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(root) {
+      animation: none;
+    }
   }
 
 </style>

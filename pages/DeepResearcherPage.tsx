@@ -166,25 +166,25 @@ const DeepResearcherPage: React.FC = () => {
           <h1 className="text-4xl sm:text-5xl font-bold gradient-text">
             Deep Researcher AI
           </h1>
-          <p className="mt-3 text-slate-400 max-w-xl mx-auto">Your automated AI research assistant, creating comprehensive, illustrated reports in minutes.</p>
+          <p className="mt-3 text-slate-500 dark:text-slate-400 max-w-xl mx-auto">Your automated AI research assistant, creating comprehensive, illustrated reports in minutes.</p>
         </header>
 
         <main className="flex flex-col items-center">
           <div className="w-full p-6 glass-pane rounded-xl shadow-2xl shadow-black/20 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-            <h2 className="text-xl font-semibold mb-4 text-slate-200">1. Enter a topic to research</h2>
+            <h2 className="text-xl font-semibold mb-4 text-slate-800 dark:text-slate-200">1. Enter a topic to research</h2>
             <textarea
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g., The impact of quantum computing on cryptography"
-              className="w-full p-3 bg-slate-900/80 border border-slate-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition duration-200 text-slate-100 resize-none h-24"
+              className="w-full p-3 bg-slate-100/50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition duration-200 dark:text-slate-100 resize-none h-24"
               disabled={isLoading}
             />
              {/* Style and Depth Controls */}
             <div className="mt-6 space-y-6">
-              <h2 className="text-xl font-semibold text-slate-200">2. Configure your report</h2>
+              <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">2. Configure your report</h2>
               {/* Style Selection */}
               <div>
-                <h3 className="text-lg font-semibold text-slate-300 mb-3">Research Style</h3>
+                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-3">Research Style</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {researchStyles.map((style) => (
                     <button
@@ -193,16 +193,16 @@ const DeepResearcherPage: React.FC = () => {
                       disabled={isLoading}
                       className={`p-4 rounded-lg border-2 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:ring-blue-500 ${
                         researchStyle === style.id
-                          ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border-purple-400 shadow-lg shadow-indigo-500/20'
-                          : 'bg-slate-800/50 border-slate-700 hover:border-slate-500'
+                          ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border-purple-400 shadow-lg shadow-indigo-500/20 text-white'
+                          : 'bg-white/50 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
                       }`}
                       aria-pressed={researchStyle === style.id}
                     >
                       <div className="flex items-center gap-3">
-                        <style.icon className={`w-6 h-6 ${researchStyle === style.id ? 'text-white' : 'text-blue-400'}`} />
-                        <h4 className={`font-bold ${researchStyle === style.id ? 'text-white' : 'text-slate-200'}`}>{style.title}</h4>
+                        <style.icon className={`w-6 h-6 ${researchStyle === style.id ? 'text-white' : 'text-blue-500 dark:text-blue-400'}`} />
+                        <h4 className={`font-bold ${researchStyle === style.id ? 'text-white' : 'text-slate-800 dark:text-slate-200'}`}>{style.title}</h4>
                       </div>
-                      <p className={`text-sm mt-2 ${researchStyle === style.id ? 'text-indigo-100' : 'text-slate-400'}`}>{style.description}</p>
+                      <p className={`text-sm mt-2 ${researchStyle === style.id ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}`}>{style.description}</p>
                     </button>
                   ))}
                 </div>
@@ -210,8 +210,8 @@ const DeepResearcherPage: React.FC = () => {
 
               {/* Depth Slider */}
               <div>
-                <label htmlFor="depth-slider" className="text-lg font-semibold text-slate-300 mb-3 block">
-                  Research Depth: <span className="font-bold text-blue-400">{researchDepth}</span>
+                <label htmlFor="depth-slider" className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-3 block">
+                  Research Depth: <span className="font-bold text-blue-600 dark:text-blue-400">{researchDepth}</span>
                 </label>
                 <div className="relative">
                   <input
@@ -223,10 +223,10 @@ const DeepResearcherPage: React.FC = () => {
                     value={researchDepth}
                     onChange={(e) => setResearchDepth(Number(e.target.value))}
                     disabled={isLoading}
-                    className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                    className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                     aria-label="Research depth"
                   />
-                  <div className="flex justify-between text-xs text-slate-400 mt-2 px-1">
+                  <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 mt-2 px-1">
                       {Object.values(depthLabels).map((label) => (
                           <span key={label} className="w-1/5 text-center">{label}</span>
                       ))}

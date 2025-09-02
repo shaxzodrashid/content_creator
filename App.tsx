@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import DeepResearcherPage from './pages/DeepResearcherPage';
 import ImageStudioPage from './pages/ImageStudioPage';
+import ArticleWriterPage from './pages/ArticleWriterPage';
 
 const App: React.FC = () => {
   const [activeTool, setActiveTool] = useState('deep-researcher');
@@ -11,6 +12,8 @@ const App: React.FC = () => {
     switch (activeTool) {
       case 'deep-researcher':
         return <DeepResearcherPage />;
+      case 'articles':
+        return <ArticleWriterPage />;
       case 'image-studio':
         return <ImageStudioPage />;
       // Add cases for other tools in the future

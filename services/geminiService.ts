@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Type, Modality } from "@google/genai";
 import { GEMINI_MODEL } from '../constants';
 import { Source } from '../types';
@@ -101,6 +102,40 @@ ${researchData}
   } catch (error) {
     console.error("Error synthesizing report:", error);
     throw new Error("Failed to synthesize the final report.");
+  }
+};
+
+export const writeArticle = async (topic: string, researchData: string, tone: string, audience: string): Promise<string> => {
+  try {
+    const prompt = `You are a professional blog writer. Your task is to write an engaging, well-structured, and SEO-friendly blog article on the topic: "${topic}".
+
+The desired tone for the article is "${tone}".
+The target audience is "${audience}".
+
+Based on the provided research data, synthesize the information into a cohesive and compelling narrative suitable for a blog post.
+Ensure the article has:
+1.  A catchy, attention-grabbing title.
+2.  A brief introduction that hooks the reader and states the article's purpose.
+3.  A detailed body with clear subheadings that explores the key points from the research. Use the research findings to provide value and insights.
+4.  A concluding summary that wraps up the main points and provides a final takeaway for the reader.
+
+Do not just list the findings; weave them into a story. Use markdown for formatting (e.g., use '#' for the main title, '##' and '###' for subheadings, '*' for bullet points, and '**text**' for bold). Make it readable and scannable.
+
+---BEGIN RESEARCH DATA---
+
+${researchData}
+
+---END RESEARCH DATA---`;
+    
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: prompt,
+    });
+    
+    return response.text;
+  } catch (error) {
+    console.error("Error writing article:", error);
+    throw new Error("Failed to write the final article.");
   }
 };
 
@@ -235,5 +270,53 @@ export const editImage = async (base64ImageData: string, mimeType: string, promp
             throw error;
         }
         throw new Error("An unknown error occurred while editing the image.");
+    }
+};
+
+export const chatWithImageAI = async (base64ImageData: string, mimeType: string, prompt: string): Promise<{ text: string | null; image: string | null }> => {
+    try {
+        const response = await ai.models.generateContent({
+            model: 'gemini-2.5-flash-image-preview',
+            contents: {
+                parts: [
+                    {
+                        inlineData: {
+                            data: base64ImageData,
+                            mimeType: mimeType,
+                        },
+                    },
+                    {
+                        text: prompt,
+                    },
+                ],
+            },
+            config: {
+                responseModalities: [Modality.IMAGE, Modality.TEXT],
+            },
+        });
+
+        let text = null;
+        let image = null;
+
+        for (const part of response.candidates[0].content.parts) {
+            if (part.text) {
+                text = part.text;
+            } else if (part.inlineData) {
+                image = part.inlineData.data;
+            }
+        }
+        
+        if (!text && !image) {
+             throw new Error("The model did not return any content.");
+        }
+
+        return { text, image };
+
+    } catch (error) {
+        console.error("Error in chatWithImageAI:", error);
+        if (error instanceof Error) {
+            throw error;
+        }
+        throw new Error("An unknown error occurred during the image chat.");
     }
 };

@@ -44,7 +44,7 @@ const ImageViewerModal: React.FC<ImageViewerModalProps> = ({ isOpen, onClose, sr
 
   const modalContent = (
     <div
-      className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 animate-fade-in"
+      className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 animate-fade-in backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -60,14 +60,14 @@ const ImageViewerModal: React.FC<ImageViewerModalProps> = ({ isOpen, onClose, sr
         <div className="absolute top-4 right-4 flex gap-3">
             <button
               onClick={handleDownload}
-              className="p-2 bg-slate-700/50 rounded-full text-white hover:bg-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="p-2 bg-slate-800/60 rounded-full text-white hover:bg-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               aria-label="Download image"
             >
               <ArrowDownTrayIcon className="w-6 h-6" />
             </button>
             <button
               onClick={onClose}
-              className="p-2 bg-slate-700/50 rounded-full text-white hover:bg-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="p-2 bg-slate-800/60 rounded-full text-white hover:bg-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               aria-label="Close image viewer"
             >
               <XMarkIcon className="w-6 h-6" />

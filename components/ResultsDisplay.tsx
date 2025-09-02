@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { Source } from '../types';
 import ChevronDownIcon from './icons/ChevronDownIcon';
@@ -15,13 +14,13 @@ const parseInline = (text: string): React.ReactNode => {
     
     return parts.filter(part => part).map((part, index) => {
         if (part.startsWith('**') && part.endsWith('**')) {
-            return <strong key={index} className="text-slate-100">{part.slice(2, -2)}</strong>;
+            return <strong key={index} className="dark:text-slate-100">{part.slice(2, -2)}</strong>;
         }
         if (part.startsWith('*') && part.endsWith('*')) {
             return <em key={index}>{part.slice(1, -1)}</em>;
         }
         if (part.startsWith('`') && part.endsWith('`')) {
-            return <code key={index} className="bg-slate-700 text-cyan-300 px-1.5 py-0.5 rounded text-sm font-mono">{part.slice(1, -1)}</code>;
+            return <code key={index} className="bg-slate-200 dark:bg-slate-700 text-cyan-700 dark:text-cyan-300 px-1.5 py-0.5 rounded text-sm font-mono">{part.slice(1, -1)}</code>;
         }
         return part;
     });
@@ -44,15 +43,15 @@ const MarkdownRenderer: React.FC<{ content: string; onImageClick: (src: string, 
             if (!trimmedBlock) continue;
             
             if (trimmedBlock.startsWith('### ')) {
-                renderedElements.push(<h3 key={`block-${elementKey++}`} className="text-lg font-semibold mt-3 mb-1 text-slate-200">{parseInline(trimmedBlock.substring(4))}</h3>);
+                renderedElements.push(<h3 key={`block-${elementKey++}`} className="text-lg font-semibold mt-3 mb-1 text-slate-800 dark:text-slate-200">{parseInline(trimmedBlock.substring(4))}</h3>);
                 continue;
             }
             if (trimmedBlock.startsWith('## ')) {
-                renderedElements.push(<h2 key={`block-${elementKey++}`} className="text-xl font-semibold mt-4 mb-2 text-slate-100 border-b border-slate-700 pb-2">{parseInline(trimmedBlock.substring(3))}</h2>);
+                renderedElements.push(<h2 key={`block-${elementKey++}`} className="text-xl font-semibold mt-4 mb-2 text-slate-900 dark:text-slate-100 border-b border-slate-300 dark:border-slate-700 pb-2">{parseInline(trimmedBlock.substring(3))}</h2>);
                 continue;
             }
             if (trimmedBlock.startsWith('# ')) {
-                renderedElements.push(<h1 key={`block-${elementKey++}`} className="text-2xl font-bold mt-6 mb-3 text-white">{parseInline(trimmedBlock.substring(2))}</h1>);
+                renderedElements.push(<h1 key={`block-${elementKey++}`} className="text-2xl font-bold mt-6 mb-3 text-slate-900 dark:text-white">{parseInline(trimmedBlock.substring(2))}</h1>);
                 continue;
             }
 
@@ -93,7 +92,7 @@ const MarkdownRenderer: React.FC<{ content: string; onImageClick: (src: string, 
                                 <img
                                     src={src}
                                     alt={alt}
-                                    className="max-w-full lg:max-w-2xl rounded-lg shadow-lg border border-slate-700 cursor-pointer transition-transform duration-300 group-hover:scale-[1.02]"
+                                    className="max-w-full lg:max-w-2xl rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 cursor-pointer transition-transform duration-300 group-hover:scale-[1.02]"
                                 />
                             </button>
                         </div>
@@ -317,7 +316,7 @@ const ResultsDisplay: React.FC<ResultsDisplayProps> = ({ report, sources, topic 
             alt={viewingImage?.alt || null}
         />
         <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
-            <h2 className="text-2xl font-bold text-slate-100">Research Report</h2>
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Research Report</h2>
             <button
                 onClick={handleSavePdf}
                 disabled={isSavingPdf}
@@ -329,15 +328,15 @@ const ResultsDisplay: React.FC<ResultsDisplayProps> = ({ report, sources, topic 
             </button>
         </div>
         <div className="glass-pane p-6 rounded-xl shadow-2xl shadow-black/20">
-            <div className="prose prose-invert max-w-none text-slate-300">
+            <div className="prose dark:prose-invert max-w-none text-slate-600 dark:text-slate-300">
                 <MarkdownRenderer content={report} onImageClick={(src, alt) => setViewingImage({src, alt})} />
             </div>
 
             {sources.length > 0 && (
-                <div className="mt-12 border-t border-slate-700 pt-6">
+                <div className="mt-12 border-t border-slate-300 dark:border-slate-700 pt-6">
                 <button
                     onClick={() => setIsSourcesOpen(!isSourcesOpen)}
-                    className="w-full flex justify-between items-center text-left text-xl font-semibold text-blue-400 mb-2 p-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:bg-slate-700/50"
+                    className="w-full flex justify-between items-center text-left text-xl font-semibold text-blue-600 dark:text-blue-400 mb-2 p-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors hover:bg-slate-200/50 dark:hover:bg-slate-700/50"
                     aria-expanded={isSourcesOpen}
                     aria-controls="sources-list"
                 >
@@ -353,7 +352,7 @@ const ResultsDisplay: React.FC<ResultsDisplayProps> = ({ report, sources, topic 
                             href={source.uri}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-cyan-400 hover:text-cyan-300 hover:underline break-all"
+                            className="text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 hover:underline break-all"
                         >
                             {source.title}
                         </a>
