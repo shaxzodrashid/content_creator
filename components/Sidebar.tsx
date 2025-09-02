@@ -1,0 +1,56 @@
+
+import React from 'react';
+import MagnifyingGlassIcon from './icons/MagnifyingGlassIcon';
+import CubeIcon from './icons/CubeIcon';
+import PaintBrushIcon from './icons/PaintBrushIcon';
+
+interface Tool {
+  id: string;
+  name: string;
+  icon: React.FC<{ className?: string }>;
+}
+
+const tools: Tool[] = [
+  { id: 'deep-researcher', name: 'Deep Researcher', icon: MagnifyingGlassIcon },
+  { id: 'image-studio', name: 'Image Studio', icon: PaintBrushIcon },
+  // Add other tools here in the future
+];
+
+interface SidebarProps {
+  activeTool: string;
+  setActiveTool: (toolId: string) => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ activeTool, setActiveTool }) => {
+  return (
+    <aside className="w-60 flex-shrink-0 glass-pane p-4 flex flex-col z-10">
+      <div className="flex items-center gap-3 mb-10 px-2">
+        <CubeIcon className="w-8 h-8 text-blue-400" />
+        <h1 className="text-xl font-bold text-slate-100">AI Tool Suite</h1>
+      </div>
+      <nav>
+        <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-2">Tools</h2>
+        <ul className="space-y-1">
+          {tools.map(tool => (
+            <li key={tool.id}>
+              <button
+                onClick={() => setActiveTool(tool.id)}
+                className={`w-full flex items-center gap-3 p-2.5 rounded-lg text-left transition-all duration-200 text-base ${
+                  activeTool === tool.id
+                    ? 'bg-gradient-to-r from-blue-500/10 to-cyan-500/10 text-cyan-300 font-semibold ring-1 ring-inset ring-cyan-500/30'
+                    : 'text-slate-300 hover:bg-slate-700/50 hover:text-white'
+                }`}
+                aria-current={activeTool === tool.id}
+              >
+                <tool.icon className="w-5 h-5" />
+                <span>{tool.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;

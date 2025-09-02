@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tool Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.1.1/",
+    "react": "https://esm.sh/react@^19.1.1",
+    "@google/genai": "https://esm.sh/@google/genai@^1.15.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.1/",
+    "jspdf": "https://esm.sh/jspdf@2.5.1",
+    "html2canvas": "https://esm.sh/html2canvas@1.4.1",
+    "react-dom": "https://aistudiocdn.com/react-dom@^19.1.1"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg-color: #0D1117;
+    --pane-color: rgba(22, 27, 34, 0.5);
+    --border-color: rgba(137, 147, 163, 0.2);
+    --text-primary: #E6EDF3;
+    --text-secondary: #8993A3;
+    --accent-blue: #388BFD;
+    --accent-cyan: #1F6FEB;
+    --glow-color: rgba(56, 139, 253, 0.5);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: 'Sora', sans-serif;
+    background-image: radial-gradient(at 20% 20%, hsla(212,90%,70%,0.07) 0px, transparent 50%),
+                      radial-gradient(at 80% 20%, hsla(289,90%,70%,0.07) 0px, transparent 50%),
+                      radial-gradient(at 80% 80%, hsla(180,90%,70%,0.07) 0px, transparent 50%),
+                      radial-gradient(at 20% 80%, hsla(30,90%,70%,0.07) 0px, transparent 50%);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.5s ease-out forwards;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  .font-sora {
+    font-family: 'Sora', sans-serif;
+  }
+
+  .glass-pane {
+    background-color: var(--pane-color);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  
+  .gradient-text {
+    background-image: linear-gradient(to right, var(--accent-blue), #33C6AB);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .primary-button {
+    background-image: linear-gradient(to right, var(--accent-cyan) 0%, var(--accent-blue) 50%, var(--accent-cyan) 100%);
+    background-size: 200% auto;
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 0 10px rgba(56, 139, 253, 0.2);
+  }
+
+  .primary-button:hover:not(:disabled) {
+    background-position: right center;
+    box-shadow: 0 0 20px var(--glow-color);
+    transform: translateY(-2px);
+  }
+  
+  .primary-button:disabled {
+    background-image: none;
+    background-color: #30363d;
+    cursor: not-allowed;
+    color: var(--text-secondary);
+    box-shadow: none;
+  }
+
+</style>
+</head>
+<body class="min-h-screen">
+  <div id="root"></div>
+  <div id="modal-root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
