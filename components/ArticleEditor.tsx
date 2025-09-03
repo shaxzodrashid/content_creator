@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Source } from '../types';
 import ChevronDownIcon from './icons/ChevronDownIcon';
 import ArrowDownTrayIcon from './icons/ArrowDownTrayIcon';
 import DocumentTextIcon from './icons/DocumentTextIcon';
 import jsPDF from 'jspdf';
+import JSZip from 'jszip';
 import ImageViewerModal from './ImageViewerModal';
 
 // Helper function to parse inline markdown elements (bold, italic, code)
@@ -121,26 +122,81 @@ const ArticleEditor: React.FC<ArticleEditorProps> = ({ initialContent, sources, 
   const [viewingImage, setViewingImage] = useState<{src: string, alt: string} | null>(null);
   const [isSavingPdf, setIsSavingPdf] = useState(false);
   const [isSavingMd, setIsSavingMd] = useState(false);
+  const [isAuthorModalOpen, setIsAuthorModalOpen] = useState(false);
+  const [authorName, setAuthorName] = useState('');
 
-  const handleSaveMarkdown = () => {
-    if (isSavingMd) return;
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+            setIsAuthorModalOpen(false);
+        }
+    };
+    if (isAuthorModalOpen) {
+        window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAuthorModalOpen]);
+
+  const generateAndDownloadZip = async () => {
+    if (!authorName.trim()) {
+        alert("Please provide an author name.");
+        return;
+    }
     setIsSavingMd(true);
+
     try {
-      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      const safeTopic = topic.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
-      link.download = `${safeTopic || 'article'}.md`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+        const zip = new JSZip();
+        const imgFolder = zip.folder("images");
+        if (!imgFolder) {
+            throw new Error("Could not create images folder in zip");
+        }
+
+        let finalContent = content;
+        const imageRegex = /!\[(.*?)\]\((data:image\/(.*?);base64,([^)]+))\)/g;
+        const imagesToProcess = Array.from(content.matchAll(imageRegex));
+        
+        imagesToProcess.forEach((match, index) => {
+            const [fullMatch, alt, dataUrl, mimeType, base64Data] = match;
+            const fileExtension = mimeType === 'jpeg' ? 'jpg' : mimeType;
+            const fileName = `image_${index + 1}.${fileExtension}`;
+            const localPath = `./images/${fileName}`;
+
+            imgFolder.file(fileName, base64Data, { base64: true });
+            finalContent = finalContent.replace(dataUrl, localPath);
+        });
+
+        const titleMatch = content.match(/^# (.*)/m);
+        const articleTitle = titleMatch ? titleMatch[1] : topic;
+        const date = new Date().toISOString().split('T')[0];
+
+        const frontMatter = `---
+title: "${articleTitle.replace(/"/g, '\\"')}"
+author: "${authorName.replace(/"/g, '\\"')}"
+date: ${date}
+---`;
+
+        const fullMarkdown = `${frontMatter}\n\n${finalContent}`;
+        zip.file("article.md", fullMarkdown);
+
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        const url = URL.createObjectURL(zipBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        const safeTopic = topic.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+        link.download = `${safeTopic || 'article'}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Error saving markdown:", error);
-      alert("An error occurred while saving the Markdown file.");
+        console.error("Error generating ZIP:", error);
+        alert("An error occurred while generating the ZIP file.");
     } finally {
-      setIsSavingMd(false);
+        setIsSavingMd(false);
+        setIsAuthorModalOpen(false);
+        setAuthorName('');
     }
   };
 
@@ -315,6 +371,42 @@ const ArticleEditor: React.FC<ArticleEditorProps> = ({ initialContent, sources, 
 
   return (
     <div className="mt-8 w-full animate-fade-in-up" style={{animationDelay: '0.4s'}}>
+      {isAuthorModalOpen && (
+        <div 
+            className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="author-modal-title"
+        >
+            <div className="glass-pane p-6 rounded-xl shadow-2xl shadow-black/20 w-full max-w-sm m-4" onClick={e => e.stopPropagation()}>
+                <h2 id="author-modal-title" className="text-xl font-semibold mb-4 text-slate-800 dark:text-slate-200">Enter Author Name</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">This will be added to the article's front matter.</p>
+                <input
+                    type="text"
+                    value={authorName}
+                    onChange={(e) => setAuthorName(e.target.value)}
+                    placeholder="e.g., Jane Doe"
+                    className="w-full p-3 bg-slate-100/50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none transition duration-200 dark:text-slate-100"
+                    onKeyDown={(e) => e.key === 'Enter' && generateAndDownloadZip()}
+                />
+                <div className="mt-6 flex justify-end gap-3">
+                    <button
+                        onClick={() => setIsAuthorModalOpen(false)}
+                        className="px-4 py-2 rounded-md text-sm font-semibold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={generateAndDownloadZip}
+                        disabled={isSavingMd || !authorName.trim()}
+                        className="primary-button text-sm"
+                    >
+                        {isSavingMd ? 'Packaging...' : 'Confirm & Download'}
+                    </button>
+                </div>
+            </div>
+        </div>
+      )}
       <ImageViewerModal
           isOpen={!!viewingImage}
           onClose={() => setViewingImage(null)}
@@ -325,10 +417,10 @@ const ArticleEditor: React.FC<ArticleEditorProps> = ({ initialContent, sources, 
         <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Article Editor</h2>
         <div className="flex flex-wrap gap-2">
             <button
-                onClick={handleSaveMarkdown}
+                onClick={() => setIsAuthorModalOpen(true)}
                 disabled={isSavingMd}
                 className="primary-button flex items-center gap-2"
-                aria-label="Save article as Markdown"
+                aria-label="Save article as Markdown ZIP"
             >
                 <DocumentTextIcon className="w-5 h-5" />
                 {isSavingMd ? 'Saving...' : 'Save as Markdown'}

@@ -145,7 +145,7 @@ export const generateImagePrompts = async (reportContent: string, language: stri
   try {
     const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents: `Analyze the following research report, which is written in ${language}. Identify 3-5 key concepts that would be best explained with an image, diagram, or illustration. For each, generate a detailed, descriptive prompt **in English** for an AI image generation model. The prompt should be suitable for creating visually compelling and informative images. Also provide a short, descriptive alt text for accessibility **in ${language}**. Return the result as a JSON array of objects, where each object has "id", "prompt", and "alt" keys. The 'id' should be a unique placeholder like "IMAGE_1".
+      contents: `Analyze the following research report, which is written in ${language}. Identify 3-5 key concepts that would be best explained with an image, diagram, or illustration. For each, generate a detailed, descriptive prompt **in English** for an AI image generation model. The prompt should be suitable for creating visually compelling and informative images. IMPORTANT: If the generated image might contain any text (like in charts, diagrams, or labels), explicitly instruct the image model to render all text in ${language}. Also provide a short, descriptive alt text for accessibility **in ${language}**. Return the result as a JSON array of objects, where each object has "id", "prompt", and "alt" keys. The 'id' should be a unique placeholder like "IMAGE_1".
 
 ---BEGIN REPORT---
 ${reportContent}
