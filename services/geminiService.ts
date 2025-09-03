@@ -15,12 +15,12 @@ export interface ImagePrompt {
   alt: string;
 }
 
-export const generateSubtopics = async (topic: string, style: string, depth: number): Promise<string[]> => {
+export const generateSubtopics = async (topic: string, style: string, depth: number, language: string): Promise<string[]> => {
   try {
     const numSubtopics = depth <= 2 ? 4 : depth <= 4 ? 6 : 8; // Increased for more comprehensiveness
     const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents: `Based on the topic "${topic}", generate a list of ${numSubtopics} key subtopics or questions for a deep research report. The desired style of the report is "${style}". The requested research depth is ${depth} out of 5 (where 1 is a quick overview and 5 is expert-level analysis). The subtopics should reflect this style and depth. Return the result as a JSON array of strings.`,
+      contents: `Based on the topic "${topic}", generate a list of ${numSubtopics} key subtopics or questions for a deep research report. The desired style of the report is "${style}". The requested research depth is ${depth} out of 5 (where 1 is a quick overview and 5 is expert-level analysis). The subtopics should reflect this style and depth. The output language for the subtopics must be ${language}. Return the result as a JSON array of strings.`,
       config: {
         responseMimeType: "application/json",
         responseSchema: {
@@ -43,11 +43,11 @@ export const generateSubtopics = async (topic: string, style: string, depth: num
   }
 };
 
-export const researchSubtopic = async (topic: string, subtopic: string, style: string, depth: number): Promise<{ content: string; sources: Source[] }> => {
+export const researchSubtopic = async (topic: string, subtopic: string, style: string, depth: number, language: string): Promise<{ content: string; sources: Source[] }> => {
   try {
     const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents: `Research the subtopic "${subtopic}" in the context of the main topic "${topic}". Provide a detailed and comprehensive analysis, aiming for a length of at least 300-500 words. The desired style of the report is "${style}", and the requested research depth is ${depth} out of 5 (where 1 is a brief overview and 5 is an expert-level analysis). Tailor the tone, level of detail, and content complexity to match these requirements. Use the provided search results to formulate your answer, focusing on factual information and providing in-depth explanations.`,
+      contents: `Research the subtopic "${subtopic}" in the context of the main topic "${topic}". Provide a detailed and comprehensive analysis, aiming for a length of at least 300-500 words. The desired style of the report is "${style}", and the requested research depth is ${depth} out of 5 (where 1 is a brief overview and 5 is an expert-level analysis). Tailor the tone, level of detail, and content complexity to match these requirements. Use the provided search results to formulate your answer, focusing on factual information and providing in-depth explanations. The entire response must be in ${language}.`,
       config: {
         tools: [{ googleSearch: {} }],
       },
@@ -73,11 +73,12 @@ export const researchSubtopic = async (topic: string, subtopic: string, style: s
   }
 };
 
-export const synthesizeReport = async (topic: string, researchData: string, style: string, depth: number): Promise<string> => {
+export const synthesizeReport = async (topic: string, researchData: string, style: string, depth: number, language: string): Promise<string> => {
   try {
     const prompt = `You are a professional research analyst. Your task is to write a comprehensive and well-structured report on the topic: "${topic}".
 The requested style for the report is "${style}".
 The desired research depth is ${depth} out of 5 (where 1 is a quick overview and 5 is an expert-level analysis).
+The final report must be written in ${language}.
 
 Based on the provided research data, synthesize the information into a cohesive and comprehensive narrative.
 Ensure a logical flow with:
@@ -105,12 +106,13 @@ ${researchData}
   }
 };
 
-export const writeArticle = async (topic: string, researchData: string, tone: string, audience: string): Promise<string> => {
+export const writeArticle = async (topic: string, researchData: string, tone: string, audience: string, language: string): Promise<string> => {
   try {
     const prompt = `You are a professional blog writer. Your task is to write an engaging, well-structured, and SEO-friendly blog article on the topic: "${topic}".
 
 The desired tone for the article is "${tone}".
 The target audience is "${audience}".
+The final article must be written in ${language}.
 
 Based on the provided research data, synthesize the information into a cohesive and compelling narrative suitable for a blog post.
 Ensure the article has:
@@ -139,11 +141,11 @@ ${researchData}
   }
 };
 
-export const generateImagePrompts = async (reportContent: string): Promise<ImagePrompt[]> => {
+export const generateImagePrompts = async (reportContent: string, language: string): Promise<ImagePrompt[]> => {
   try {
     const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents: `Analyze the following research report. Identify 3-5 key concepts that would be best explained with an image, diagram, or illustration. For each, generate a detailed, descriptive prompt for an AI image generation model. The prompt should be suitable for creating visually compelling and informative images. Also provide a short, descriptive alt text for accessibility. Return the result as a JSON array of objects, where each object has "id", "prompt", and "alt" keys. The 'id' should be a unique placeholder like "IMAGE_1".
+      contents: `Analyze the following research report, which is written in ${language}. Identify 3-5 key concepts that would be best explained with an image, diagram, or illustration. For each, generate a detailed, descriptive prompt **in English** for an AI image generation model. The prompt should be suitable for creating visually compelling and informative images. Also provide a short, descriptive alt text for accessibility **in ${language}**. Return the result as a JSON array of objects, where each object has "id", "prompt", and "alt" keys. The 'id' should be a unique placeholder like "IMAGE_1".
 
 ---BEGIN REPORT---
 ${reportContent}

@@ -1,3 +1,4 @@
+
 import React, { useState, useCallback } from 'react';
 import { ResearchStep, Source, StepStatus } from '../types';
 import * as geminiService from '../services/geminiService';
@@ -10,6 +11,7 @@ import ComprehensiveIcon from '../components/icons/ComprehensiveIcon';
 import HistoricalIcon from '../components/icons/HistoricalIcon';
 import PracticalIcon from '../components/icons/PracticalIcon';
 import TechnicalIcon from '../components/icons/TechnicalIcon';
+import GlobeAltIcon from '../components/icons/GlobeAltIcon';
 
 const researchStyles = [
   { id: 'Comprehensive', title: 'Comprehensive', description: 'Full analysis with multiple perspectives', icon: ComprehensiveIcon },
@@ -28,11 +30,18 @@ const depthLabels: { [key: number]: string } = {
   5: 'Expert Analysis',
 };
 
+const outputLanguages = [
+  { id: 'English', title: 'English' },
+  { id: 'Russian', title: 'Русский' },
+  { id: 'Uzbek', title: 'Oʻzbekcha' },
+];
+
 
 const DeepResearcherPage: React.FC = () => {
   const [topic, setTopic] = useState<string>('');
   const [researchStyle, setResearchStyle] = useState<string>('Comprehensive');
   const [researchDepth, setResearchDepth] = useState<number>(5);
+  const [language, setLanguage] = useState<string>('English');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [steps, setSteps] = useState<ResearchStep[]>([]);
@@ -63,7 +72,7 @@ const DeepResearcherPage: React.FC = () => {
       // Step 1: Brainstorm subtopics
       setSteps([{ title: 'Brainstorming subtopics...', status: StepStatus.IN_PROGRESS }]);
       
-      const subtopics = await geminiService.generateSubtopics(topic, researchStyle, researchDepth);
+      const subtopics = await geminiService.generateSubtopics(topic, researchStyle, researchDepth, language);
       if (subtopics.length === 0) throw new Error("Could not generate subtopics. Please try a different topic.");
       
       setSteps([
@@ -77,7 +86,7 @@ const DeepResearcherPage: React.FC = () => {
         const stepTitle = `Researching: ${subtopic}`;
         updateStepStatus(stepTitle, StepStatus.IN_PROGRESS);
         try {
-          const result = await geminiService.researchSubtopic(topic, subtopic, researchStyle, researchDepth);
+          const result = await geminiService.researchSubtopic(topic, subtopic, researchStyle, researchDepth, language);
           updateStepStatus(stepTitle, StepStatus.COMPLETED);
           return result;
         } catch (error) {
@@ -101,12 +110,12 @@ const DeepResearcherPage: React.FC = () => {
 
       // Step 3: Synthesize report
       updateStepStatus('Synthesizing final report', StepStatus.IN_PROGRESS);
-      const textReport = await geminiService.synthesizeReport(topic, accumulatedContent, researchStyle, researchDepth);
+      const textReport = await geminiService.synthesizeReport(topic, accumulatedContent, researchStyle, researchDepth, language);
       updateStepStatus('Synthesizing final report', StepStatus.COMPLETED);
 
       // Step 4: Generate image prompts
       addStep({ title: 'Generating image ideas', status: StepStatus.IN_PROGRESS });
-      const imagePrompts = await geminiService.generateImagePrompts(textReport);
+      const imagePrompts = await geminiService.generateImagePrompts(textReport, language);
       updateStepStatus('Generating image ideas', StepStatus.COMPLETED);
 
       if (imagePrompts.length > 0) {
@@ -157,7 +166,7 @@ const DeepResearcherPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [topic, researchStyle, researchDepth, updateStepStatus, addStep]);
+  }, [topic, researchStyle, researchDepth, language, updateStepStatus, addStep]);
 
   return (
     <div className="flex flex-col items-center p-4 sm:p-6 lg:p-8">
@@ -233,6 +242,32 @@ const DeepResearcherPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+               {/* Language Selection */}
+              <div>
+                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-3">3. Output Language</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {outputLanguages.map((lang) => (
+                    <button
+                      key={lang.id}
+                      onClick={() => setLanguage(lang.id)}
+                      disabled={isLoading}
+                      className={`p-4 rounded-lg border-2 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:ring-blue-500 ${
+                        language === lang.id
+                          ? 'bg-gradient-to-br from-green-500 to-teal-600 border-teal-400 shadow-lg shadow-green-500/20 text-white'
+                          : 'bg-white/50 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
+                      }`}
+                      aria-pressed={language === lang.id}
+                    >
+                      <div className="flex items-center gap-3">
+                        <GlobeAltIcon className={`w-6 h-6 ${language === lang.id ? 'text-white' : 'text-green-500 dark:text-green-400'}`} />
+                        <h4 className={`font-bold ${language === lang.id ? 'text-white' : 'text-slate-800 dark:text-slate-200'}`}>{lang.title}</h4>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
             </div>
             <button
               onClick={handleStartResearch}
